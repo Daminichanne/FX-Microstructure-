@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FX &amp; UPI Microstructure | Real-Time Monitor</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Layered Peacock Atmospheric Background -->
+  <div class="bg-layer bg-gradient"></div>
+  <div class="bg-layer bg-peacock-glow"></div>
+  <div class="bg-layer bg-pattern"></div>
+
+  <div class="dashboard">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1>FX &amp; UPI MICROSTRUCTURE <span class="divider">|</span> <span class="accent">REAL-TIME MONITOR</span></h1>
+        <p class="subtitle">GLOBAL DIGITAL REMITTANCES &amp; LIQUIDITY TELEMETRY</p>
+        <div class="status-row">
+          <span class="badge live" id="feed-badge"><span class="dot"></span> <span id="feed-status-text">LIVE SYNCING</span></span>
+          <span class="pill-mini auto-pill" id="auto-label">AUTO-REFRESH 60s</span>
+          <span id="last-updated" class="timestamp">Connecting to live FX feed...</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <label class="control">
+          <span>Base Currency</span>
+          <select id="pair-selector">
+            <option value="USD" selected>USD / INR</option>
+            <option value="EUR">EUR / INR</option>
+            <option value="GBP">GBP / INR</option>
+            <option value="SGD">SGD / INR</option>
+          </select>
+        </label>
+        <label class="control">
+          <span>Refresh Interval</span>
+          <select id="refresh-interval">
+            <option value="60000" selected>1 Min</option>
+            <option value="300000">5 Min</option>
+            <option value="0">Manual</option>
+          </select>
+        </label>
+        <label class="control">
+          <span>Remittance Volume (₹)</span>
+          <input type="number" id="amount-input" value="10000" min="100" step="500" />
+        </label>
+        <button id="export-btn" class="btn-export">↓ Export CSV</button>
+      </div>
+    </header>
+
+    <!-- Row 1: 5 KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">🇺🇸 USD / INR</span>
+          <span class="pill-mini live-tag">LIVE</span>
+        </div>
+        <div class="kpi-value" id="rate-usd">--</div>
+        <div class="kpi-meta" id="meta-usd">Loading 30d delta...</div>
+        <div class="kpi-foot"><span>Spread: ~0.0012</span><span id="range-usd">30d: --</span></div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">🇪🇺 EUR / INR</span>
+          <span class="pill-mini live-tag">LIVE</span>
+        </div>
+        <div class="kpi-value" id="rate-eur">--</div>
+        <div class="kpi-meta" id="meta-eur">Loading 30d delta...</div>
+        <div class="kpi-foot"><span>Spread: ~0.0021</span><span id="range-eur">30d: --</span></div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">🇬🇧 GBP / INR</span>
+          <span class="pill-mini live-tag">LIVE</span>
+        </div>
+        <div class="kpi-value" id="rate-gbp">--</div>
+        <div class="kpi-meta" id="meta-gbp">Loading 30d delta...</div>
+        <div class="kpi-foot"><span>Spread: ~0.0035</span><span id="range-gbp">30d: --</span></div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">🇸🇬 SGD / INR</span>
+          <span class="pill-mini live-tag">LIVE</span>
+        </div>
+        <div class="kpi-value" id="rate-sgd">--</div>
+        <div class="kpi-meta" id="meta-sgd">Loading 30d delta...</div>
+        <div class="kpi-foot"><span>Spread: ~0.0018</span><span id="range-sgd">30d: --</span></div>
+      </div>
+
+      <div class="card kpi-card highlight">
+        <div class="kpi-top">
+          <span class="kpi-label">UPI INT. BENCHMARK</span>
+          <span class="pill-mini est-tag">EST.</span>
+        </div>
+        <div class="kpi-value gold">₹1,248.5 Cr</div>
+        <div class="kpi-meta up">▲ Best Markup: 0.65% (<span id="best-fee-inline">₹65</span>)</div>
+        <div class="kpi-foot"><span>Avg Latency: 2.4s</span><span>Success: 99.82%</span></div>
+      </div>
+    </section>
+
+    <!-- Row 2: Main Volatility Chart + Markup & Liquidity Meter -->
+    <section class="main-grid">
+      <div class="card chart-card">
+        <div class="card-header">
+          <h2>30-DAY FX VOLATILITY BANDS &amp; LIQUIDITY REGIMES (<span id="chart-pair-title">USD/INR</span>)</h2>
+          <div class="header-pills">
+            <span class="pill-mini live-tag">ECB 30D + LIVE</span>
+            <span class="pill-mini est-tag">±1σ / ±2σ BANDS</span>
+          </div>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="fxTrendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="right-stack">
+        <div class="card">
+          <div class="card-header">
+            <h2>CROSS-BORDER MARKUP COMPARISON (<span id="amt-label">₹10,000</span>)</h2>
+          </div>
+          <div class="markup-bars" id="markup-bars"></div>
+        </div>
+
+        <div class="card gauge-card">
+          <div class="gauge-info">
+            <h3>LIQUIDITY REGIME METER</h3>
+            <p id="regime-desc">Volatility regime computed live from 30-day spot FX standard deviation.</p>
+            <div class="regime-badge" id="regime-badge">NORMAL</div>
+          </div>
+          <div class="gauge-svg-wrap">
+            <svg viewBox="0 0 180 105" class="gauge-svg">
+              <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="rgba(45,212,191,0.18)" stroke-width="14" stroke-linecap="round"/>
+              <path d="M 20 90 A 70 70 0 0 1 65 26" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round"/>
+              <path d="M 68 25 A 70 70 0 0 1 112 25" fill="none" stroke="#2dd4bf" stroke-width="14"/>
+              <path d="M 115 26 A 70 70 0 0 1 160 90" fill="none" stroke="#eab308" stroke-width="14" stroke-linecap="round"/>
+              <g id="gauge-needle" transform="rotate(0, 90, 90)">
+                <line x1="90" y1="90" x2="90" y2="30" stroke="#f0fdfa" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="90" cy="90" r="6" fill="#eab308"/>
+              </g>
+            </svg>
+            <div class="gauge-labels"><span>Low</span><span>Normal</span><span>Elevated</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: Global Corridors + Order Book & Settlement Latency -->
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>GLOBAL FOREX HUBS &amp; UPI INTERNATIONAL CORRIDORS</h2>
+          <span class="pill-mini est-tag">BENCHMARK FLOWS</span>
+        </div>
+        <div class="corridor-grid">
+          <div class="corridor-node">
+            <div class="corridor-pair">INR ⇄ USD</div>
+            <div class="corridor-val" id="hub-usd">--</div>
+            <div class="corridor-sub">New York / Mumbai • High Depth</div>
+            <div class="corridor-bar"><span style="width: 92%"></span></div>
+          </div>
+          <div class="corridor-node">
+            <div class="corridor-pair">INR ⇄ EUR</div>
+            <div class="corridor-val" id="hub-eur">--</div>
+            <div class="corridor-sub">Frankfurt / Delhi • ₹320 Cr Est.</div>
+            <div class="corridor-bar"><span style="width: 74%"></span></div>
+          </div>
+          <div class="corridor-node">
+            <div class="corridor-pair">INR ⇄ GBP</div>
+            <div class="corridor-val" id="hub-gbp">--</div>
+            <div class="corridor-sub">London / Mumbai • Active Handover</div>
+            <div class="corridor-bar"><span style="width: 68%"></span></div>
+          </div>
+          <div class="corridor-node">
+            <div class="corridor-pair">INR ⇄ SGD</div>
+            <div class="corridor-val" id="hub-sgd">--</div>
+            <div class="corridor-sub">Singapore / UPI PayNow • ₹215 Cr Est.</div>
+            <div class="corridor-bar"><span style="width: 81%"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>MICROSTRUCTURE ORDER BOOK &amp; SPREAD DEPTH (LIVE MID)</h2>
+          <span class="pill-mini est-tag">EST. SPREAD</span>
+        </div>
+        <div class="book-split">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pair</th>
+                  <th>Bid (Est.)</th>
+                  <th>Ask (Est.)</th>
+                  <th>Depth</th>
+                  <th>Pressure</th>
+                </tr>
+              </thead>
+              <tbody id="orderbook-body"></tbody>
+            </table>
+          </div>
+          <div class="latency-panel">
+            <h4>UPI Cross-Border Settlement</h4>
+            <div class="latency-row"><span>₹100 – ₹1,000</span><strong>2.1s</strong></div>
+            <div class="latency-row"><span>₹2,500 Tier</span><strong>2.4s</strong></div>
+            <div class="latency-row"><span>₹10,000 Tier</span><strong>3.8s</strong></div>
+            <div class="latency-row"><span>₹50,000 Tier</span><strong>6.2s</strong></div>
+            <div class="latency-note">Illustrative merchant P2M benchmarks</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
