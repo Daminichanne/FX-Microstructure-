@@ -38,8 +38,10 @@ body {
 
 .bg-gradient {
   background:
-    linear-gradient(135deg, rgba(6, 24, 28, 0.72), rgba(10, 42, 48, 0.68)),
-    url("./123422243.avif") center / cover no-repeat fixed;
+    radial-gradient(circle at 20% 25%, rgba(20, 184, 166, 0.22), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(234, 179, 8, 0.14), transparent 50%),
+    linear-gradient(135deg, #041317 0%, #092930 55%, #05181d 100%);
+}
 }
 
 .bg-peacock-glow {
